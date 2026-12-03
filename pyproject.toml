@@ -12,7 +12,7 @@ license = { file = "LICENSE" }
 authors = [
   { name = "FlyGuyDave" }
 ]
-keywords = ["govee", "xl ig hts", "ddp", "rgbic", "lighting"]
+keywords = ["govee", "xlights", "ddp", "rgbic", "lighting"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "License :: OSI Approved :: MIT License",
