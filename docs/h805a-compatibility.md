@@ -2,11 +2,11 @@
 
 ## Current result
 
-**Status: experimental; multicolor output observed, exact zoned control unverified.**
+**Status: experimental; B1 state change observed, B0 color-stream result inconclusive.**
 
-One H805A installation has been tested with the candidate Govee LAN Razer protocol. B1 arm/disarm frames affected the controller's reported state. Arming caused the lights to go dark in the observed setup. Repeated B0 data frames subsequently produced visible multicolor areas along the installed roofline.
+One H805A installation has been tested with the candidate Govee LAN Razer protocol. B1 arm/disarm frames affected the controller's reported state. Arming caused the lights to go dark in the observed setup. A repeated alternating green/blue B0 test was reported as solid red rather than the expected alternating pattern.
 
-The test photos show distinguishable red, green, cyan/blue, and purple regions. This supports the conclusion that multicolor output is possible during the test. It does not establish that each transmitted RGB triple maps one-to-one to a physical zone.
+Separate photos show distinguishable red, green, cyan/blue, and purple regions along the installed roofline, but we have not confirmed that these photos capture the direct output of the B0 test. They are not sufficient to claim independently addressable zones.
 
 ## Firmware recorded
 
