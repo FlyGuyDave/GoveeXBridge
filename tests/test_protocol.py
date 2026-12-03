@@ -17,7 +17,7 @@ class TestProtocol(unittest.TestCase):
         self.assertEqual(build_arm_frame(False), bytes.fromhex("bb 00 01 b1 00 0b"))
 
     def test_single_red_b0_frame(self):
-        expected = bytes.fromhex("bb 00 05 b0 00 01 ff 00 00 51")
+        expected = bytes.fromhex("bb 00 05 b0 00 01 ff 00 00 f0")
         self.assertEqual(build_razer_frame([(255, 0, 0)]), expected)
 
     def test_multiple_colors(self):
