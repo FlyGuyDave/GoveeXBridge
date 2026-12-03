@@ -31,7 +31,8 @@ These are observations from hands-on testing with one H805A installation, not a 
 | Exact segment count and mapping | Unknown | Relationship between transmitted entries and physical sections is not mapped. |
 | RGB vs RGBW interpretation | Unknown | Current experimental frame builder sends RGB triples. |
 | Reliable continuous streaming | Not validated | More timing, stability, and recovery tests are required. |
-| xLights DDP-to-H805A end-to-end operation | Prototype | Still under development and validation. |
+| xLights DDP reception on local loopback | Verified at input layer | A 72-node × 4-channel test buffer received 288-byte pushed frames; active bursts were around 20 FPS. Sender attribution should still be reconfirmed with verbose source logging and output on/off toggling. |
+| xLights DDP-to-H805A end-to-end operation | Not yet tested | Buffer-to-Govee mapping and live LAN output remain under development. |
 
 ### Tested environment
 
@@ -84,13 +85,13 @@ This initial foundation contains tested parsing and packet-building helpers only
 
 ## DDP input monitor
 
-To verify xLights-to-Ubuntu networking without transmitting anything to Govee:
+To monitor the current 72-node, four-channel xLights model without transmitting anything to Govee:
 
 ```bash
-python3 -m goveexbridge.ddp_monitor --bind 0.0.0.0 --port 4048 --pixels 400
+python3 -m goveexbridge.ddp_monitor --bind 127.0.0.1 --port 4048 --pixels 72 --channels-per-node 4
 ```
 
-The monitor passively validates incoming DDP packets and reports pushed-frame activity. See [docs/ddp-input-test.md](docs/ddp-input-test.md) for the xLights setup checklist. It does not control the lights.
+The monitor passively validates incoming DDP packets and reports pushed-frame activity. A local run has received 288-byte pushed frames for the 72 × 4-channel test buffer, with active bursts around 20 FPS. See [docs/ddp-input-test.md](docs/ddp-input-test.md) for observed results and the xLights setup checklist. The monitor does not control the lights.
 
 ## Safety
 
