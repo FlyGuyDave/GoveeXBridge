@@ -22,7 +22,7 @@ Separate photos show distinguishable red, green, cyan/blue, and purple regions a
 - LAN control was enabled for the test.
 - Standard LAN commands were able to change lighting.
 - Arming Razer mode caused the lights to go dark in the observed setup.
-- A repeated B0 stream was followed by visible multicolor regions.
+- A repeated alternating green/blue B0 test was reported as solid red; the meaning of that result is not yet understood.
 - A known-good recovery path used disarm and standard Govee LAN commands; normal Govee app scene behavior resumed in the tested session.
 
 ## Not yet established
