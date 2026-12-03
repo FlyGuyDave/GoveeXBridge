@@ -6,37 +6,38 @@ This is the first network-side checkpoint for GoveeXBridge. The monitor listens 
 
 ## Start the listener on Ubuntu
 
-From the repository root:
+For the 72-node, four-channel RGBW model:
 
 ```bash
-python3 -m goveexbridge.ddp_monitor --bind 127.0.0.1 --port 4048 --pixels 400
+python3 -m goveexbridge.ddp_monitor --bind 127.0.0.1 --port 4048 --pixels 72 --channels-per-node 4
 ```
 
-Use `--verbose` to see each packet's source, sequence, data type, offset, payload size, push flag, and buffer clipping status.
+The expected buffer is 72 nodes × 4 channels = **288 bytes**. For ordinary RGB nodes, omit `--channels-per-node` or set it to `3`. For RGBWW nodes, set it to `5`.
 
-The default buffer is 400 RGB pixels (1,200 bytes). Set `--pixels` to match the RGB pixel count you intend to send from xLights. The monitor does not require a Govee IP address.
+Use `--verbose` to see each packet's source, sequence, data type, offset, payload size, push flag, and buffer clipping status. The monitor does not require a Govee IP address.
 
-## Point xLights at the Ubuntu machine
+## Point xLights at the local monitor
 
-Because xLights and GoveeXBridge are running on the same Ubuntu machine, set the xLights DDP controller IP address to **127.0.0.1** (loopback) and use UDP port **4048**. Start the monitor bound to **127.0.0.1** as shown above. Use the RGB pixel count configured for the test. Make sure the xLights output is enabled and that its start channel / model assignment actually includes the pixels you want to test.
+Because xLights and GoveeXBridge are running on the same Ubuntu machine, set the xLights DDP controller IP address to **127.0.0.1** and use UDP port **4048**. Make sure the xLights output is enabled and that its start channel / model assignment includes the pixels you want to test.
 
 `127.0.0.1` is the loopback address: it routes packets directly between xLights and the monitor on this same computer. Do not enter `0.0.0.0` in xLights; that is a wildcard listener bind address, not a destination.
 
-If no packets appear:
+## What a successful test looks like
+
+The monitor should log pushed frames and show a growing packet/payload count. With `--verbose`, offsets should fall within the configured buffer; packets that exceed it are reported as clipped.
+
+For the 72-node RGBW test, a complete frame contains 288 channel bytes. xLights may split a frame across multiple DDP packets; the monitor assembles packet payloads by their byte offsets.
+
+This establishes that xLights can reach the Ubuntu DDP listener. It does **not** prove Govee Razer compatibility or physical zone mapping. That is a separate test stage.
+
+## If no packets appear
 
 1. Confirm the monitor is running and bound to `127.0.0.1:4048`.
 2. Confirm the xLights DDP controller is configured with IP `127.0.0.1` and protocol `DDP`.
 3. Confirm the monitor is still listening on UDP 4048.
 4. Check that another process is not already bound to that port.
-5. Check Ubuntu's firewall for inbound UDP 4048.
-6. Start the xLights test output or run a sequence that drives the assigned model.
-
-## What a successful test looks like
-
-The monitor should log pushed frames and show a growing packet/payload count. With `--verbose`, offsets should fall within the configured RGB buffer; packets that exceed it are reported as clipped.
-
-This establishes that xLights can reach the Ubuntu DDP listener. It does **not** prove Govee Razer compatibility or physical zone mapping. That is a separate test stage.
+5. Start the xLights test output or run a sequence that drives the assigned model.
 
 ## Next integration step
 
-Once DDP reception is confirmed, the bridge can map the assembled RGB buffer through the existing segment-averaging helper and feed candidate B0 frames to the diagnostic sender. Keep that output disabled until the DDP path is independently verified.
+Once DDP reception is confirmed, the bridge can map the assembled input buffer through the appropriate channel-order and segment-mapping logic, then feed candidate B0 frames to the diagnostic sender. Keep that output disabled until the DDP path is independently verified.
