@@ -9,7 +9,7 @@ This is the first network-side checkpoint for GoveeXBridge. The monitor listens 
 From the repository root:
 
 ```bash
-python3 -m goveexbridge.ddp_monitor --bind 0.0.0.0 --port 4048 --pixels 400
+python3 -m goveexbridge.ddp_monitor --bind 127.0.0.1 --port 4048 --pixels 400
 ```
 
 Use `--verbose` to see each packet's source, sequence, data type, offset, payload size, push flag, and buffer clipping status.
@@ -18,14 +18,14 @@ The default buffer is 400 RGB pixels (1,200 bytes). Set `--pixels` to match the 
 
 ## Point xLights at the Ubuntu machine
 
-In the xLights network/controller configuration, add or select an output that sends **DDP** to the Ubuntu machine's LAN IP address, with UDP port **4048**. Use the RGB pixel count configured for the test. Make sure the xLights output is enabled and that its start channel / model assignment actually includes the pixels you want to test.
+Because xLights and GoveeXBridge are running on the same Ubuntu machine, set the xLights DDP controller IP address to **127.0.0.1** (loopback) and use UDP port **4048**. Start the monitor bound to **127.0.0.1** as shown above. Use the RGB pixel count configured for the test. Make sure the xLights output is enabled and that its start channel / model assignment actually includes the pixels you want to test.
 
-The Ubuntu address is the destination; `0.0.0.0` is only the listener's local bind address and should not be entered as xLights' destination.
+`127.0.0.1` is the loopback address: it routes packets directly between xLights and the monitor on this same computer. Do not enter `0.0.0.0` in xLights; that is a wildcard listener bind address, not a destination.
 
 If no packets appear:
 
-1. Confirm xLights and Ubuntu are on the same reachable LAN.
-2. Confirm the Ubuntu IP with `hostname -I`.
+1. Confirm the monitor is running and bound to `127.0.0.1:4048`.
+2. Confirm the xLights DDP controller is configured with IP `127.0.0.1` and protocol `DDP`.
 3. Confirm the monitor is still listening on UDP 4048.
 4. Check that another process is not already bound to that port.
 5. Check Ubuntu's firewall for inbound UDP 4048.
