@@ -27,7 +27,7 @@ These are observations from hands-on testing with one H805A installation, not a 
 | devStatus / status queries | Confirmed | H805A returned power, brightness, and an opaque pt payload. |
 | Standard colorwc command | Confirmed | Solid-color control physically verified. |
 | Razer B1 arm/disarm frame | Observed | Controller status reflected armed/disarmed state. Arming caused lights to go dark in the tested setup. |
-| Razer B0 color stream | Observed | Repeated test frames produced visible multi-color areas. |
+| Razer B0 candidate stream | Inconclusive | The repeated alternating green/blue test was reported as solid red. Separate photos show multiple colors, but have not been conclusively tied to the transmitted test pattern. |
 | Exact segment count and mapping | Unknown | Relationship between transmitted entries and physical sections is not mapped. |
 | RGB vs RGBW interpretation | Unknown | Current experimental frame builder sends RGB triples. |
 | Reliable continuous streaming | Not validated | More timing, stability, and recovery tests are required. |
