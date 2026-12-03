@@ -12,9 +12,9 @@ The following were tested on one H805A controller with LAN control enabled:
 - The colorwc standard LAN command changed the lights to a solid color.
 - The JSON command wrapper for experimental Razer frames was accepted.
 - Sending a candidate B1 frame changed the device's reported Razer armed state. Arming also caused the lights to go dark during the test.
-- Repeated candidate B0 data frames produced visible multi-color areas in the physical installation.
+- The candidate B0 frame builder produced packets that were sent repeatedly to the controller. In the latest alternating green/blue test, the user reported that the installation appeared solid red rather than showing the expected pattern.
 
-The available photos show distinct red, green, cyan/blue, and purple areas along different roofline runs. This is evidence of multicolor output, but not yet proof that transmitted color entries map one-to-one to physical zones.
+Separate photos show distinct red, green, cyan/blue, and purple areas along different roofline runs, but we have not established that those images show the direct output of the B0 test rather than a restored Govee scene or another lighting state. The B0 result therefore remains inconclusive.
 
 ## Candidate Razer frame layout
 
