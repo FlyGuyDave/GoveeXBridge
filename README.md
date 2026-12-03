@@ -82,6 +82,16 @@ python3 -m unittest discover -s tests -v
 
 This initial foundation contains tested parsing and packet-building helpers only. It is not yet a production-ready live bridge.
 
+## DDP input monitor
+
+To verify xLights-to-Ubuntu networking without transmitting anything to Govee:
+
+```bash
+python3 -m goveexbridge.ddp_monitor --bind 0.0.0.0 --port 4048 --pixels 400
+```
+
+The monitor passively validates incoming DDP packets and reports pushed-frame activity. See [docs/ddp-input-test.md](docs/ddp-input-test.md) for the xLights setup checklist. It does not control the lights.
+
 ## Safety
 
 - Start with passive inspection and dry-run tests.
