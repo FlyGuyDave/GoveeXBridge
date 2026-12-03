@@ -33,6 +33,25 @@ class TestDDPMonitor(unittest.TestCase):
         self.assertEqual(observation.frame_number, 1)
         self.assertIsNone(observation.frame_rate)
 
+    def test_supports_four_channel_rgbw_nodes(self):
+        monitor = DDPMonitor(pixel_count=72, channels_per_node=4)
+        self.assertEqual(len(monitor.buffer), 288)
+        frame = bytes(range(256)) + bytes(range(32))
+        observation = monitor.handle(make_ddp(frame), now=1.0)
+        self.assertEqual(observation.bytes_written, 288)
+        self.assertFalse(observation.clipped)
+        self.assertEqual(bytes(monitor.buffer), frame)
+
+    def test_supports_five_channel_rgbww_nodes(self):
+        monitor = DDPMonitor(pixel_count=72, channels_per_node=5)
+        self.assertEqual(len(monitor.buffer), 360)
+
+    def test_invalid_buffer_dimensions_rejected(self):
+        with self.assertRaises(ValueError):
+            DDPMonitor(pixel_count=0)
+        with self.assertRaises(ValueError):
+            DDPMonitor(pixel_count=2, channels_per_node=6)
+
     def test_partial_packets_assemble_by_byte_offset(self):
         monitor = DDPMonitor(pixel_count=2)
         monitor.handle(make_ddp(bytes((255, 0, 0)), push=False, offset=0), now=1.0)
