@@ -1,6 +1,6 @@
 """Passive xLights DDP monitor.
 
-Listens for DDP packets and assembles the configured RGB buffer. It never
+Listens for DDP packets and assembles a configurable per-node channel buffer. It never
 opens a Govee connection and never transmits lighting commands.
 """
 from __future__ import annotations
@@ -28,13 +28,16 @@ class DDPObservation:
 
 
 class DDPMonitor:
-    """Validate DDP v1 packets and maintain a persistent RGB pixel buffer."""
+    """Validate DDP v1 packets and maintain a persistent node-channel buffer."""
 
-    def __init__(self, pixel_count: int) -> None:
+    def __init__(self, pixel_count: int, channels_per_node: int = 3) -> None:
         if not isinstance(pixel_count, int) or pixel_count <= 0:
             raise ValueError("pixel_count must be a positive integer")
+        if not isinstance(channels_per_node, int) or not 1 <= channels_per_node <= 5:
+            raise ValueError("channels_per_node must be an integer from 1 to 5")
         self.pixel_count = pixel_count
-        self.buffer = bytearray(pixel_count * 3)
+        self.channels_per_node = channels_per_node
+        self.buffer = bytearray(pixel_count * channels_per_node)
         self.packet_count = 0
         self.payload_bytes = 0
         self.frame_count = 0
@@ -87,7 +90,15 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--bind", default="0.0.0.0", help="local interface to listen on (default: all interfaces)")
     parser.add_argument("--port", type=int, default=4048, help="DDP UDP port (default: 4048)")
-    parser.add_argument("--pixels", type=int, default=400, help="expected RGB pixel count (default: 400)")
+    parser.add_argument("--pixels", type=int, default=400, help="expected number of nodes/pixels (default: 400)")
+    parser.add_argument(
+        "--channels-per-node",
+        type=int,
+        choices=range(1, 6),
+        default=3,
+        metavar="N",
+        help="channels per node: 3=RGB, 4=RGBW, 5=RGBWW (default: 3)",
+    )
     parser.add_argument("--verbose", action="store_true", help="log every received packet")
     return parser
 
@@ -105,7 +116,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         format="%(asctime)s %(levelname)s %(message)s",
     )
 
-    monitor = DDPMonitor(args.pixels)
+    monitor = DDPMonitor(args.pixels, args.channels_per_node)
+    buffer_size = args.pixels * args.channels_per_node
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
         sock.bind((args.bind, args.port))
@@ -114,11 +126,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         raise
 
     LOG.info(
-        "Listening for xLights DDP on %s:%d; buffer=%d RGB pixels (%d bytes)",
+        "Listening for xLights DDP on %s:%d; nodes=%d channels/node=%d buffer=%d bytes",
         args.bind,
         args.port,
         args.pixels,
-        args.pixels * 3,
+        args.channels_per_node,
+        buffer_size,
     )
     LOG.info("Passive mode only: no Govee controller is contacted and no lights are changed.")
 
@@ -163,7 +176,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             if observation.clipped:
                 LOG.warning(
                     "Packet data extended beyond configured buffer (%d bytes); excess ignored.",
-                    args.pixels * 3,
+                    buffer_size,
                 )
     except KeyboardInterrupt:
         LOG.info("Stopping DDP monitor.")
