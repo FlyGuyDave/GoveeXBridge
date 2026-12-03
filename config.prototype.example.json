@@ -1,0 +1,10 @@
+{
+  "device_model": "H805A",
+  "device_ip": "192.168.1.XXX",
+  "ddp_port": 4048,
+  "pixel_count": 400,
+  "segment_count": 10,
+  "fps_limit": 25,
+  "dry_run": true,
+  "notes": "Segment count is a placeholder until H805A capabilities are measured."
+}

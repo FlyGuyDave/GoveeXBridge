@@ -1,10 +1,17 @@
 {
-  "device_model": "H805A",
-  "device_ip": "192.168.1.XXX",
-  "ddp_port": 4048,
-  "pixel_count": 400,
-  "segment_count": 10,
-  "fps_limit": 25,
-  "dry_run": true,
-  "notes": "Segment count is a placeholder until H805A capabilities are measured."
+  "target": {
+    "model": "H805A",
+    "ip": "192.0.2.10",
+    "command_port": 4003
+  },
+  "ddp": {
+    "bind": "0.0.0.0",
+    "port": 4048,
+    "pixel_count": 400
+  },
+  "stream": {
+    "segments": 10,
+    "fps_limit": 10,
+    "dry_run": true
+  }
 }
