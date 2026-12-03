@@ -30,6 +30,26 @@ For the 72-node RGBW test, a complete frame contains 288 channel bytes. xLights 
 
 This establishes that xLights can reach the Ubuntu DDP listener. It does **not** prove Govee Razer compatibility or physical zone mapping. That is a separate test stage.
 
+## Observed local test (December 2, 2026)
+
+The passive monitor was run on the same Ubuntu machine as xLights, bound to `127.0.0.1:4048`, with a 72-node × 4-channel buffer (288 bytes).
+
+The captured run ended with:
+
+- 4,192 UDP packets received.
+- 4,192 pushed frames counted.
+- 1,207,296 payload bytes received (288 bytes per packet/frame).
+- 416.9 seconds of monitor runtime.
+- 10.1 packets/second averaged across the entire run, including periods without active output.
+- During active bursts, the log showed approximately 19.6–20.0 pushed frames/second.
+- No warning or error lines appeared in the captured run.
+
+This verifies that the local listener accepted a sustained stream of correctly sized DDP-shaped packets and that the 288-byte buffer size matched each observed payload.
+
+**Attribution caveat:** this run used the normal log level, which does not print the sender address. The test was performed with xLights configured for local DDP, but the captured output alone does not identify the sending process. Repeat with `--verbose` and compare Output to Lights OFF versus ON to conclusively attribute the traffic to xLights. Because the destination is loopback, this is traffic originating on the Ubuntu host; it is not a DDP stream arriving directly from the Govee controller.
+
+This test does not validate RGBW channel order, WS2814 physical signaling, Govee B0 interpretation, physical zone mapping, or live Govee output.
+
 ## If no packets appear
 
 1. Confirm the monitor is running and bound to `127.0.0.1:4048`.
